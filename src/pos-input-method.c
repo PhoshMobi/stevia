@@ -280,7 +280,7 @@ pos_input_method_get_property (GObject    *object,
     g_value_set_enum (value, self->submitted->purpose);
     break;
   case PROP_HINT:
-    g_value_set_enum (value, self->submitted->hint);
+    g_value_set_flags (value, self->submitted->hint);
     break;
   default:
     G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
@@ -395,11 +395,10 @@ pos_input_method_class_init (PosInputMethodClass *klass)
    * The applied input hint.
    */
   props[PROP_HINT] =
-    g_param_spec_enum ("hint", "", "",
-                       POS_TYPE_INPUT_METHOD_HINT,
-                       POS_INPUT_METHOD_HINT_NONE,
-                       G_PARAM_READABLE | G_PARAM_EXPLICIT_NOTIFY |
-                       G_PARAM_STATIC_STRINGS);
+    g_param_spec_flags ("hint", "", "",
+                        POS_TYPE_INPUT_METHOD_HINT,
+                        POS_INPUT_METHOD_HINT_NONE,
+                        G_PARAM_READABLE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
 
   g_object_class_install_properties (object_class, PROP_LAST_PROP, props);
 
