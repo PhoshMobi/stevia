@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2021 Purism SPC
  *               2022-2024 The Phosh Developers
- *               2025 Phosh.mobi e.V.
+ *               2025-2026 Phosh.mobi e.V.
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
@@ -83,6 +83,7 @@ enum {
   PROP_OSK_FEATURES,
   PROP_MIN_HEIGHT,
   PROP_DEAD_ZONE,
+  PROP_SENSITIVE,
   PROP_LAST_PROP
 };
 static GParamSpec *props[PROP_LAST_PROP];
@@ -155,6 +156,7 @@ struct _PosInputSurface {
   GBinding                   *mode_symbol_binding;
   GBinding                   *mode_menu_binding;
   GBinding                   *mode_actions_binding;
+  gboolean                    sensitive;
 
   /* Clipboard */
   PosClipboardManager        *clipboard_manager;
@@ -1411,6 +1413,9 @@ pos_input_surface_get_property (GObject    *object,
   case PROP_DEAD_ZONE:
     g_value_set_uint (value, self->dead_zone);
     break;
+  case PROP_SENSITIVE:
+    g_value_set_boolean (value, self->sensitive);
+    break;
   default:
     G_OBJECT_WARN_INVALID_PROPERTY_ID (object, property_id, pspec);
     break;
@@ -1525,10 +1530,17 @@ on_im_text_change_cause_changed (PosInputSurface *self, GParamSpec *pspec, PosIn
 static void
 on_im_hint_changed (PosInputSurface *self, GParamSpec *pspec, PosInputMethod *im)
 {
-  gboolean enable;
+  gboolean enable, sensitive;
 
   g_assert (POS_IS_INPUT_SURFACE (self));
   g_assert (POS_IS_INPUT_METHOD (im));
+
+  sensitive = !!(pos_input_method_get_hint (im) & POS_INPUT_METHOD_HINT_SENSITIVE_DATA);
+  if (self->sensitive != sensitive) {
+    self->sensitive = sensitive;
+    g_object_notify_by_pspec (G_OBJECT (self), props[PROP_SENSITIVE]);
+    g_debug ("sensitive: %d", self->sensitive);
+  }
 
   g_debug ("Hint changed: 0x%.2x", pos_input_method_get_hint (im));
   if ((self->completion_mode & PHOSH_OSK_COMPLETION_MODE_HINT) == 0)
@@ -2007,6 +2019,15 @@ pos_input_surface_class_init (PosInputSurfaceClass *klass)
                        0, G_MAXUINT,
                        0,
                        G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
+  /**
+   * PosInputSurface:sensitive:
+   *
+   * Whether the currently focused input field carries sensitive data
+   */
+  props[PROP_SENSITIVE] =
+    g_param_spec_boolean ("sensitive", "", "",
+                          FALSE,
+                          G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
 
   g_object_class_install_properties (object_class, PROP_LAST_PROP, props);
 
