@@ -482,12 +482,9 @@ pos_completer_uim_candidate_activate (void *ptr, int num, int limit)
 static void
 pos_completer_uim_candidate_select (void *ptr, int index)
 {
-  PosCompleterUim *self = POS_COMPLETER_UIM (ptr);
-
   g_assert (POS_IS_COMPLETER_UIM (ptr));
 
   g_debug ("%s: %d", __func__, index);
-  uim_set_candidate_index (self->context, index);
 }
 
 
