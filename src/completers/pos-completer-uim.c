@@ -324,6 +324,11 @@ helper_read_cb (GIOChannel *channel, GIOCondition c, gpointer p)
 static void
 pos_completer_uim_context_destroy (PosCompleterUim *self)
 {
+  /* Disable callbacks in uim_release_context */
+  if (self->context) {
+    uim_set_prop_list_update_cb (self->context, NULL);
+  }
+
   g_clear_pointer (&self->context, uim_release_context);
 
   if (uim_helper_fd >= 0) {
