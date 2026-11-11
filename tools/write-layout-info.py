@@ -13,7 +13,7 @@ import sys
 import json
 
 
-def get_layouts_info(path, varnam, uim):
+def get_layouts_info(path, varnam, uim, japanese_im):
     layouts = []
 
     for file in sorted(glob.glob(os.path.join(path, "*.json"))):
@@ -53,7 +53,7 @@ def get_layouts_info(path, varnam, uim):
                 "type": "ibus",
                 "layout-id": "uim:jp",
                 "language": "ja",
-                "name": "Japanese (anthy)",
+                "name": "Japanese (" + japanese_im + ")",
             }
         )
         layouts.append(
@@ -75,9 +75,10 @@ def main(argv):
     )
     parser.add_argument("--uim", action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument("--out", action="store", default="layouts.json")
+    parser.add_argument("--japanese_im", action="store", default="anthy")
     args = parser.parse_args(argv[1:])
 
-    info = get_layouts_info(args.layouts, args.varnam, args.uim)
+    info = get_layouts_info(args.layouts, args.varnam, args.uim, args.japanese_im)
     with open(args.out, "w") as f:
         f.write(json.dumps(info, indent=2))
 

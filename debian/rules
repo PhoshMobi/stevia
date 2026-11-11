@@ -12,7 +12,7 @@ endif
 
 PACKAGES := $(shell dh_listpackages)
 ifneq (,$(filter phosh-osk-stevia-uim,$(PACKAGES)))
-CONFIGURE_OPTS += -Duim=enabled
+CONFIGURE_OPTS += -Duim=enabled -Djapanese_im=mozc
 else
 CONFIGURE_OPTS += -Duim=disabled
 endif

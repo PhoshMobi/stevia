@@ -63,7 +63,7 @@ layouts = [
   # custom lauouts
   'terminal.json',
   # Completer specific
-  'uim/anthy/jp.json',
+  'uim/qwerty/jp.json',
 ]
 
 if json_glib_utils.found()
@@ -86,6 +86,7 @@ build_info = custom_target(
     '--out=@OUTPUT@',
     varnam_dep.found() ? '--varnam' : '--no-varnam',
     uim_dep.found() ? '--uim' : '--no-uim',
+    '--japanese_im=@0@'.format(get_option('japanese_im')),
   ],
   depend_files: [layouts, info_builder.full_path()],
   env: {'LC_ALL': 'C'},

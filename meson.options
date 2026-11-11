@@ -25,3 +25,8 @@ option('govarnam', type: 'feature', value: 'auto', description: 'Enable input vi
 option('wordlist',
        type: 'string', value : '/usr/share/dict/words',
        description : 'Filename of the word list used by the fzf completer')
+
+# Input methods
+option('japanese_im',
+       type: 'combo', choices: ['mozc', 'anthy'], value: 'anthy',
+       description: 'Input method for Japanese layouts')

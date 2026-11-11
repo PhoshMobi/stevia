@@ -66,10 +66,21 @@ static PosUimInputMethod ims[] = {
   },
   {
     .id = "jp",
+    .base_layout = "uim/qwerty/jp",
+    .max_rotate_action = 2,
+#ifdef POS_USE_MOZC
+    .name = "Mozc",
+    .uim = "mozc",
+    .used_actions = {
+      "action_mozc_direct",
+      "action_mozc_hiragana",
+      "action_mozc_katakana",
+      "action_mozc_halfkana",
+      "action_mozc_fullwidth_alnum",
+    },
+#else
     .name = "Anthy",
     .uim = "anthy-utf8",
-    .base_layout = "uim/anthy/jp",
-    .max_rotate_action = 2,
     .used_actions = {
       "action_anthy_utf8_direct",
       "action_anthy_utf8_hiragana",
@@ -77,6 +88,7 @@ static PosUimInputMethod ims[] = {
       "action_anthy_utf8_halfkana",
       "action_anthy_utf8_fullwidth_alnum",
     },
+#endif
     .icons = {
       "a",
       NULL,
@@ -325,9 +337,8 @@ static void
 pos_completer_uim_context_destroy (PosCompleterUim *self)
 {
   /* Disable callbacks in uim_release_context */
-  if (self->context) {
+  if (self->context)
     uim_set_prop_list_update_cb (self->context, NULL);
-  }
 
   g_clear_pointer (&self->context, uim_release_context);
 
