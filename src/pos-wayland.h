@@ -26,7 +26,7 @@ G_BEGIN_DECLS
 G_DECLARE_FINAL_TYPE (PosWayland, pos_wayland, POS, WAYLAND, GObject)
 
 PosWayland *                          pos_wayland_get_default (void);
-gboolean                              pos_wayland_has_wl_protcols (PosWayland *self);
+gboolean                              pos_wayland_is_ready (PosWayland *self);
 GPtrArray *                           pos_wayland_get_outputs (PosWayland *self);
 guint                                 pos_wayland_get_n_outputs (PosWayland *self);
 

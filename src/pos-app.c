@@ -345,7 +345,7 @@ maybe_create_input_surface (PosApp *self)
   if (self->input_surface)
     return;
 
-  if (!pos_wayland_has_wl_protcols (pos_wayland_get_default ())) {
+  if (!pos_wayland_is_ready (pos_wayland_get_default ())) {
     g_debug ("Wayland not yet ready, skipping input surface creation");
     return;
   }
@@ -395,7 +395,7 @@ on_wayland_ready (PosApp *self, PosWayland *wayland)
 {
   g_assert (POS_IS_APP (self));
   g_assert (POS_IS_WAYLAND (wayland));
-  g_assert (pos_wayland_has_wl_protcols (wayland));
+  g_assert (pos_wayland_is_ready (wayland));
 
   self->activation_filter =
     pos_activation_filter_new (pos_wayland_get_zwlr_foreign_toplevel_manager_v1 (wayland));
@@ -520,7 +520,7 @@ pos_app_init (PosApp *self)
                            G_CALLBACK (on_wayland_ready),
                            self,
                            G_CONNECT_SWAPPED);
-  if (pos_wayland_has_wl_protcols (wayland))
+  if (pos_wayland_is_ready (wayland))
     on_wayland_ready (self, wayland);
 }
 
