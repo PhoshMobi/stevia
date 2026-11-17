@@ -227,21 +227,25 @@ pos_wayland_class_init (PosWaylandClass *klass)
 
   object_class->get_property = pos_wayland_get_property;
 
+  /**
+   * PosWayland:outputs:
+   *
+   * The currently known outputs
+   */
   props[PROP_OUTPUTS] =
-    g_param_spec_boxed ("outputs",
-                        "The known outputs",
-                        "The currently known outputs",
+    g_param_spec_boxed ("outputs", "", "",
                         G_TYPE_PTR_ARRAY,
                         G_PARAM_READABLE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
 
   g_object_class_install_properties (object_class, PROP_LAST_PROP, props);
 
-  signals[READY] =
-    g_signal_new ("ready",
-                  G_TYPE_FROM_CLASS (klass),
-                  G_SIGNAL_RUN_LAST,
-                  0, NULL, NULL, NULL,
-                  G_TYPE_NONE, 0);
+  signals[READY] = g_signal_new ("ready",
+                                 G_TYPE_FROM_CLASS (klass),
+                                 G_SIGNAL_RUN_LAST,
+                                 0,
+                                 NULL, NULL, NULL,
+                                 G_TYPE_NONE,
+                                 0);
 }
 
 
