@@ -79,7 +79,6 @@ pos_wayland_has_wl_protcols (PosWayland *self)
           self->zwlr_foreign_toplevel_manager_v1 &&
           self->layer_shell &&
           self->zxdg_output_manager_v1 &&
-          self->zphoc_device_state_v1 &&
           self->ext_data_control_manager);
 }
 
