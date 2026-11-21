@@ -34,6 +34,7 @@ struct _PosCharPopup {
   GtkPopover parent;
 
   GtkWidget *symbols_grid;
+  GtkWidget *hovered;
 };
 G_DEFINE_TYPE (PosCharPopup, pos_char_popup, GTK_TYPE_POPOVER)
 
@@ -72,6 +73,113 @@ pos_char_popup_get_property (GObject    *object,
 }
 
 
+/* Widget coordinates of a touch event relative to the widget owning the event window */
+static GtkWidget *
+event_widget_coords (GdkEventTouch *event, double *x, double *y)
+{
+  GdkWindow *window = event->window;
+  GtkWidget *widget = NULL;
+  GtkAllocation alloc;
+
+  *x = event->x;
+  *y = event->y;
+  gdk_window_get_user_data (window, (gpointer *) &widget);
+  if (!GTK_IS_WIDGET (widget))
+    return NULL;
+
+  while (window && window != gtk_widget_get_window (widget)) {
+    gdk_window_coords_to_parent (window, *x, *y, x, y);
+    window = gdk_window_get_parent (window);
+  }
+  if (!window)
+    return NULL;
+
+  if (!gtk_widget_get_has_window (widget)) {
+    gtk_widget_get_allocation (widget, &alloc);
+    *x -= alloc.x;
+    *y -= alloc.y;
+  }
+  return widget;
+}
+
+
+static GtkWidget *
+button_at (PosCharPopup *self, GtkWidget *from, double x, double y)
+{
+  g_autoptr (GList) children = gtk_container_get_children (GTK_CONTAINER (self->symbols_grid));
+
+  for (GList *l = children; l; l = l->next) {
+    GtkWidget *btn = l->data;
+    int bx, by;
+
+    if (!gtk_widget_is_drawable (btn))
+      continue;
+    if (!gtk_widget_translate_coordinates (from, btn, (int) x, (int) y, &bx, &by))
+      continue;
+    if (bx >= 0 && by >= 0 &&
+        bx < gtk_widget_get_allocated_width (btn) &&
+        by < gtk_widget_get_allocated_height (btn))
+      return btn;
+  }
+  return NULL;
+}
+
+
+static void
+set_hovered (PosCharPopup *self, GtkWidget *btn)
+{
+  if (self->hovered == btn)
+    return;
+  if (self->hovered)
+    gtk_widget_unset_state_flags (self->hovered, GTK_STATE_FLAG_ACTIVE | GTK_STATE_FLAG_PRELIGHT);
+  g_set_weak_pointer (&self->hovered, btn);
+  if (btn)
+    gtk_widget_set_state_flags (btn, GTK_STATE_FLAG_ACTIVE | GTK_STATE_FLAG_PRELIGHT, FALSE);
+}
+
+
+/*
+ * Widgets inside the popover usually don't get touch events when a finger
+ * slides onto them. Handle that here, so accented characters in the popup can
+ * be selected by sliding onto them without lifting the finger.
+ */
+static gboolean
+pos_char_popup_touch_event (GtkWidget *widget, GdkEventTouch *event)
+{
+  PosCharPopup *self = POS_CHAR_POPUP (widget);
+  GtkWidget *from, *btn;
+  double x, y;
+
+  from = event_widget_coords (event, &x, &y);
+  if (from && from != widget && !gtk_widget_is_ancestor (from, widget)) {
+    btn = button_at (self, from, x, y);
+    if (event->type == GDK_TOUCH_BEGIN || event->type == GDK_TOUCH_UPDATE) {
+      set_hovered (self, btn);
+    } else {
+      set_hovered (self, NULL);
+      if (event->type == GDK_TOUCH_END && btn) {
+        g_debug ("Slide selected '%s'", gtk_button_get_label (GTK_BUTTON (btn)));
+        /* Destroys the popup */
+        gtk_button_clicked (GTK_BUTTON (btn));
+        return GDK_EVENT_STOP;
+      }
+    }
+  }
+
+  return GTK_WIDGET_CLASS (pos_char_popup_parent_class)->touch_event (widget, event);
+}
+
+
+static void
+pos_char_popup_dispose (GObject *object)
+{
+  PosCharPopup *self = POS_CHAR_POPUP (object);
+
+  g_clear_weak_pointer (&self->hovered);
+  G_OBJECT_CLASS (pos_char_popup_parent_class)->dispose (object);
+}
+
+
 static void
 pos_char_popup_class_init (PosCharPopupClass *klass)
 {
@@ -80,6 +188,8 @@ pos_char_popup_class_init (PosCharPopupClass *klass)
 
   object_class->get_property = pos_char_popup_get_property;
   object_class->set_property = pos_char_popup_set_property;
+  object_class->dispose = pos_char_popup_dispose;
+  widget_class->touch_event = pos_char_popup_touch_event;
 
   props[PROP_SYMBOLS] =
     g_param_spec_boxed ("symbols",
@@ -157,6 +267,7 @@ pos_char_popup_set_symbols (PosCharPopup *self, GStrv symbols)
 
   g_return_if_fail (POS_IS_CHAR_POPUP (self));
 
+  set_hovered (self, NULL);
   gtk_container_foreach (GTK_CONTAINER (self->symbols_grid),
                          (GtkCallback) gtk_widget_destroy, NULL);
 
