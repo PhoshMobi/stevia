@@ -9,3 +9,5 @@ leak:sqlite3Malloc
 leak:gtk_header_bar_set_decoration_layout
 # https://github.com/fujiwarat/anthy-unicode/issues/26
 leak:libuim-scm.so.0
+# https://github.com/uim/uim/issues/571
+leak:uim_calloc
