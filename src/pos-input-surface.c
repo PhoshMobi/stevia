@@ -317,7 +317,7 @@ pos_input_surface_set_backspace_pressed (PosInputSurface *self, const char *symb
 
 
 static void
-pos_input_surface_handle_backsapce (PosInputSurface *self)
+pos_input_surface_handle_backspace (PosInputSurface *self)
 {
   gboolean handled = FALSE;
 
@@ -621,7 +621,7 @@ pos_input_surface_submit_symbol (PosInputSurface *self, const char *symbol)
   }
 
   if (is_bs) {
-    pos_input_surface_handle_backsapce (self);
+    pos_input_surface_handle_backspace (self);
   } else if (g_str_has_prefix (symbol, "KEY_")) {
     pos_vk_driver_key_down (self->keyboard_driver, symbol, POS_KEYCODE_MODIFIER_NONE);
     pos_vk_driver_key_up (self->keyboard_driver, symbol);
