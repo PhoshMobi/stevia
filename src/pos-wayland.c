@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025 Phosh.mobi e.V.
+ * Copyright (C) 2025-2026 Phosh.mobi e.V.
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
@@ -58,6 +58,33 @@ G_DEFINE_TYPE (PosWayland, pos_wayland, G_TYPE_OBJECT)
 
 
 static void
+on_idle (gpointer user_data)
+{
+  PosWayland *self = user_data;
+
+  if (self->ready)
+    return;
+
+  self->ready = TRUE;
+  g_signal_emit (self, signals[READY], 0);
+}
+
+
+static gboolean
+pos_wayland_has_wl_protcols (PosWayland *self)
+{
+  return (self->input_method_manager &&
+          self->zwp_virtual_keyboard_manager_v1 &&
+          self->wl_seat &&
+          self->zwlr_foreign_toplevel_manager_v1 &&
+          self->layer_shell &&
+          self->zxdg_output_manager_v1 &&
+          self->zphoc_device_state_v1 &&
+          self->ext_data_control_manager);
+}
+
+
+static void
 registry_handle_global (void               *data,
                         struct wl_registry *registry,
                         uint32_t            name,
@@ -106,8 +133,7 @@ registry_handle_global (void               *data,
 
   if (pos_wayland_has_wl_protcols (self) && !self->ready) {
     g_debug ("Bound all reqeuired protocols");
-    self->ready = TRUE;
-    g_signal_emit (self, signals[READY], 0);
+    g_idle_add_once (on_idle, self);
   }
 }
 
@@ -227,21 +253,25 @@ pos_wayland_class_init (PosWaylandClass *klass)
 
   object_class->get_property = pos_wayland_get_property;
 
+  /**
+   * PosWayland:outputs:
+   *
+   * The currently known outputs
+   */
   props[PROP_OUTPUTS] =
-    g_param_spec_boxed ("outputs",
-                        "The known outputs",
-                        "The currently known outputs",
+    g_param_spec_boxed ("outputs", "", "",
                         G_TYPE_PTR_ARRAY,
                         G_PARAM_READABLE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
 
   g_object_class_install_properties (object_class, PROP_LAST_PROP, props);
 
-  signals[READY] =
-    g_signal_new ("ready",
-                  G_TYPE_FROM_CLASS (klass),
-                  G_SIGNAL_RUN_LAST,
-                  0, NULL, NULL, NULL,
-                  G_TYPE_NONE, 0);
+  signals[READY] = g_signal_new ("ready",
+                                 G_TYPE_FROM_CLASS (klass),
+                                 G_SIGNAL_RUN_LAST,
+                                 0,
+                                 NULL, NULL, NULL,
+                                 G_TYPE_NONE,
+                                 0);
 }
 
 
@@ -377,16 +407,9 @@ pos_wayland_get_n_outputs (PosWayland *self)
 
 
 gboolean
-pos_wayland_has_wl_protcols (PosWayland *self)
+pos_wayland_is_ready (PosWayland *self)
 {
   g_assert (POS_WAYLAND (self));
 
-  return (self->input_method_manager &&
-          self->zwp_virtual_keyboard_manager_v1 &&
-          self->wl_seat &&
-          self->zwlr_foreign_toplevel_manager_v1 &&
-          self->layer_shell &&
-          self->zxdg_output_manager_v1 &&
-          self->zphoc_device_state_v1 &&
-          self->ext_data_control_manager);
+  return self->ready;
 }
