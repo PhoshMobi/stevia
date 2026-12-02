@@ -33,7 +33,7 @@ Build-Depends:
  python3-docutils <!nodoc>,
  systemd-dev,
  uim <!nocheck> <!pkg.phosh-osk-stevia.nouim>,
- uim-anthy <!nocheck> <!pkg.phosh-osk-stevia.nouim>,
+ uim-mozc <!nocheck> <!pkg.phosh-osk-stevia.nouim>,
  varnam-schemes-ml <!nocheck>,
  xauth <!nocheck>,
  xvfb <!nocheck>,
@@ -85,7 +85,7 @@ Build-Profiles: <!pkg.phosh-osk-stevia.nouim>
 Depends:
  fonts-noto-ui-core,
  phosh-osk-stevia (>= ${source:Version}),
- uim-anthy,
+ uim-mozc,
  uim-data,
  uim-pinyin,
  ${misc:Depends},

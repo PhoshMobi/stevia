@@ -178,6 +178,7 @@ config_h.set('POS_HAVE_HUNSPELL', hunspell_dep.found())
 config_h.set('POS_HAVE_PRESAGE', presage_dep.found())
 config_h.set('POS_HAVE_PRESAGE2', presage2_dep.found())
 config_h.set('POS_HAVE_UIM', uim_dep.found())
+config_h.set('POS_USE_MOZC', get_option('japanese_im') == 'mozc')
 config_h.set('POS_HAVE_VARNAM', varnam_dep.found())
 config_h.set(
   'POS_INPUT_SURFACE_DEFAULT_HEIGHT',

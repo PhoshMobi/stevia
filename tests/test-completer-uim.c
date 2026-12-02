@@ -6,6 +6,8 @@
  * Author: Guido Günther <agx@sigxcpu.org>
  */
 
+#include "pos-config.h"
+
 #include "pos-test-completer.h"
 
 #include "pos-completer-uim.h"
@@ -58,7 +60,11 @@ test_completer_uim_object (void)
 
   w.uim = g_initable_new (POS_TYPE_COMPLETER_UIM, NULL, &err, NULL);
   g_assert_no_error (err);
+#ifdef POS_USE_MOZC
+  pos_completer_assert_initial_state (POS_COMPLETER (w.uim), "uim", "Japan (mozc)");
+#else
   pos_completer_assert_initial_state (POS_COMPLETER (w.uim), "uim", "Japan (anthy)");
+#endif
 
   /* Direct mode */
   w.mode_name = "直接入力";
