@@ -30,6 +30,7 @@ tests = [
   'load-layouts',
   'osk-widget',
   'size-manager',
+  'vk-driver',
 ]
 foreach name : tests
   name = 'test-@0@'.format(name)
