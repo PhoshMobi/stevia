@@ -681,7 +681,9 @@ pos_vk_driver_set_terminal_keymap (PosVkDriver *self)
  * Generates and installs a keymap based on the given symbols.
  */
 void
-pos_vk_driver_set_keymap_symbols (PosVkDriver *self, const char *layout_id, const char * const *symbols)
+pos_vk_driver_set_keymap_symbols (PosVkDriver        *self,
+                                  const char         *layout_id,
+                                  const char * const *symbols)
 {
   g_autofree char *keymap_str = NULL;
   int keycode = KEY_1;
@@ -694,7 +696,8 @@ pos_vk_driver_set_keymap_symbols (PosVkDriver *self, const char *layout_id, cons
     { "KEY_RIGHT", "Right" },
     { "KEY_UP", "Up" },
     { "KEY_DOWN", "Down"},
-    { NULL, NULL } };
+    { NULL, NULL }
+  };
 
   g_return_if_fail (POS_IS_VK_DRIVER (self));
   g_return_if_fail (layout_id);
@@ -733,6 +736,25 @@ pos_vk_driver_set_keymap_symbols (PosVkDriver *self, const char *layout_id, cons
   self->layout_id = g_strdup (layout_id);
 }
 
+static void
+pos_vk_driver_fill_overlay_keycodes (PosVkDriver *self, const char * const *symbols)
+{
+  int keycode = KEY_1;
+
+  g_clear_pointer (&self->keycodes, g_hash_table_destroy);
+  self->keycodes = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
+
+  for (int n = 0; symbols[n]; n++, keycode++) {
+    PosKeycode *pos_keycode = g_new0 (PosKeycode, 1);
+    const char *symbol = symbols[n];
+
+    keycode = get_next_valid_keycode (keycode);
+
+    pos_keycode->keycode = keycode;
+    g_hash_table_insert (self->keycodes, g_strdup (symbol), pos_keycode);
+  }
+}
+
 /**
  * pos_vk_driver_set_overlay_keymap:
  * @self: The virtual keyboard driver
@@ -748,23 +770,11 @@ void
 pos_vk_driver_set_overlay_keymap (PosVkDriver *self, const char *const *symbols)
 {
   g_autofree char *keymap_str = NULL;
-  int keycode = KEY_1;
 
   g_return_if_fail (POS_IS_VK_DRIVER (self));
   g_return_if_fail (symbols);
 
-  g_clear_pointer (&self->keycodes, g_hash_table_destroy);
-  self->keycodes = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
-
-  for (int n = 0; symbols[n]; n++, keycode++) {
-    PosKeycode *pos_keycode = g_new0 (PosKeycode, 1);
-    const char *symbol = symbols[n];
-
-    keycode = get_next_valid_keycode (keycode);
-
-    pos_keycode->keycode = keycode;
-    g_hash_table_insert (self->keycodes, g_strdup (symbol), pos_keycode);
-  }
+  pos_vk_driver_fill_overlay_keycodes (self, symbols);
   keymap_str = pos_vk_driver_build_keymap (self, NULL);
 
   g_clear_pointer (&self->layout_id, g_free);
