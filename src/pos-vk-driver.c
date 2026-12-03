@@ -681,7 +681,9 @@ pos_vk_driver_set_terminal_keymap (PosVkDriver *self)
  * Generates and installs a keymap based on the given symbols.
  */
 void
-pos_vk_driver_set_keymap_symbols (PosVkDriver *self, const char *layout_id, const char * const *symbols)
+pos_vk_driver_set_keymap_symbols (PosVkDriver        *self,
+                                  const char         *layout_id,
+                                  const char * const *symbols)
 {
   g_autofree char *keymap_str = NULL;
   int keycode = KEY_1;
@@ -694,7 +696,8 @@ pos_vk_driver_set_keymap_symbols (PosVkDriver *self, const char *layout_id, cons
     { "KEY_RIGHT", "Right" },
     { "KEY_UP", "Up" },
     { "KEY_DOWN", "Down"},
-    { NULL, NULL } };
+    { NULL, NULL }
+  };
 
   g_return_if_fail (POS_IS_VK_DRIVER (self));
   g_return_if_fail (layout_id);
