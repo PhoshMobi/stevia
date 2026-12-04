@@ -820,24 +820,6 @@ on_emoji_picker_delete_last (PosInputSurface *self)
 /* Keypads */
 
 static void
-on_keypad_symbol_pressed (PosInputSurface *self, const char *symbol, PosKeypad *keypad)
-{
-  g_assert (POS_IS_INPUT_SURFACE (self));
-  g_assert (POS_IS_KEYPAD (keypad));
-
-  if (pos_input_method_get_active (self->input_method)) {
-    pos_input_surface_submit_current_preedit (self);
-    pos_input_method_send_string (self->input_method, symbol, TRUE);
-  } else {
-    pos_vk_driver_key_down (self->keyboard_driver, symbol, POS_KEYCODE_MODIFIER_NONE);
-    pos_vk_driver_key_up (self->keyboard_driver, symbol);
-  }
-
-  pos_input_surface_trigger_feedback (self, KEY_PRESS_EVENT);
-}
-
-
-static void
 on_keypad_done (PosInputSurface *self)
 {
   pos_input_surface_reset_layout (self);
@@ -1885,7 +1867,6 @@ pos_input_surface_class_init (PosInputSurfaceClass *klass)
   gtk_widget_class_bind_template_callback (widget_class, on_emoji_picker_done);
   gtk_widget_class_bind_template_callback (widget_class, on_emoji_picker_delete_last);
 
-  gtk_widget_class_bind_template_callback (widget_class, on_keypad_symbol_pressed);
   gtk_widget_class_bind_template_callback (widget_class, on_keypad_done);
 
   gtk_widget_class_bind_template_callback (widget_class, on_latched_modifiers_changed);
