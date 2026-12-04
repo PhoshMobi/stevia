@@ -72,6 +72,11 @@ pos_hw_tracker_set_device_state (PosHwTracker *self,
                                  gpointer      device_state)
 {
   self->device_state = device_state;
+  if (!self->device_state) {
+    g_warning ("Compositor lacks zphoc_device_state_v1, assuming there's no hardware keyboard");
+    return;
+  }
+
   zphoc_device_state_v1_add_listener (self->device_state, &device_state_listener, self);
 }
 
