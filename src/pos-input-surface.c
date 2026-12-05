@@ -111,6 +111,7 @@ struct _PosInputSurface {
   PosInputSurfaceAnimation animation;
   guint                       min_height;
   guint                       dead_zone;
+  gboolean                    popover_toggling;
 
   /* GNOME settings */
   gboolean                    screen_keyboard_enabled;
@@ -1826,6 +1827,19 @@ pos_input_surface_check_resize (GtkContainer *container)
 
 
 static void
+pos_input_surface_queue_draw_region (GtkWidget *widget, const cairo_region_t *region)
+{
+  PosInputSurface *self = POS_INPUT_SURFACE (widget);
+
+  /* See pos_input_surface_set_popover_visible() */
+  if (self->popover_toggling)
+    return;
+
+  GTK_WIDGET_CLASS (pos_input_surface_parent_class)->queue_draw_region (widget, region);
+}
+
+
+static void
 pos_input_surface_class_init (PosInputSurfaceClass *klass)
 {
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
@@ -1838,6 +1852,7 @@ pos_input_surface_class_init (PosInputSurfaceClass *klass)
   object_class->finalize = pos_input_surface_finalize;
 
   widget_class->destroy = pos_input_surface_destroy;
+  widget_class->queue_draw_region = pos_input_surface_queue_draw_region;
 
   container_class->check_resize = pos_input_surface_check_resize;
 
@@ -2638,4 +2653,25 @@ pos_input_surface_set_layout_override (PosInputSurface *self, const char* type, 
   g_action_change_state (action,g_variant_new_string (name));
 
   self->layout_overriden = TRUE;
+}
+
+
+/**
+ * pos_input_surface_set_popover_visible:
+ *
+ * Show or hide a popover without redrawing the whole surface. Use instead of
+ * gtk_widget_show_hide().
+ *
+ * This avoids GTK3 queuing a full redraw of the toplevel when a
+ * popover is shown or hidden.
+ */
+void
+pos_input_surface_set_popover_visible (PosInputSurface *self, GtkWidget *popover, gboolean visible)
+{
+  g_return_if_fail (POS_IS_INPUT_SURFACE (self));
+  g_return_if_fail (GTK_IS_POPOVER (popover));
+
+  self->popover_toggling = TRUE;
+  gtk_widget_set_visible (popover, visible);
+  self->popover_toggling = FALSE;
 }

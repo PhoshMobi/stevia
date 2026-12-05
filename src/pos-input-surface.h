@@ -23,5 +23,8 @@ gboolean pos_input_surface_is_completer_active (PosInputSurface *self);
 void     pos_input_surface_set_layout_swipe (PosInputSurface *self, gboolean enable);
 gboolean pos_input_surface_get_layout_swipe (PosInputSurface *self);
 void pos_input_surface_set_layout_override (PosInputSurface *self, const char* type, const char* id);
+void pos_input_surface_set_popover_visible (PosInputSurface *self,
+                                            GtkWidget       *popover,
+                                            gboolean         visible);
 
 G_END_DECLS
