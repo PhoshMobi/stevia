@@ -1593,6 +1593,7 @@ pos_osk_widget_draw (GtkWidget *widget, cairo_t *cr)
   PosOskWidget *self = POS_OSK_WIDGET (widget);
   GtkStyleContext *context;
   PosOskWidgetKeyboardLayer *layer = pos_osk_widget_get_current_layer (self);
+  GdkRectangle clip;
 
   cairo_save (cr);
 
@@ -1601,13 +1602,19 @@ pos_osk_widget_draw (GtkWidget *widget, cairo_t *cr)
 
   cairo_translate (cr, layer->offset_x, 0);
 
+  if (!gdk_cairo_get_clip_rectangle (cr, &clip)) {
+    cairo_restore (cr);
+    return FALSE;
+  }
+
   for (int r = 0; r < self->layout.n_rows; r++) {
     PosOskWidgetRow *row = pos_osk_widget_get_row (self, r);
 
     for (int k = 0; k < pos_osk_widget_row_get_num_keys (row); k++) {
       PosOskKey *key = pos_osk_widget_row_get_key (row, k);
 
-      draw_key (self, key, cr);
+      if (gdk_rectangle_intersect (pos_osk_key_get_box (key), &clip, NULL))
+        draw_key (self, key, cr);
     }
   }
 

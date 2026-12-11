@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025 Phosh.mobi e.V.
+ * Copyright (C) 2025-2026 Phosh.mobi e.V.
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
@@ -11,6 +11,7 @@
 #include "pos-config.h"
 
 #include "pos-indicator-popup.h"
+#include "pos-input-surface.h"
 #include "pos-osk-key.h"
 
 #include "gtk/gtk.h"
@@ -99,6 +100,19 @@ pos_indicator_popup_new (void)
   return g_object_new (POS_TYPE_INDICATOR_POPUP, NULL);
 }
 
+
+static void
+pos_indicator_popup_set_visible (PosIndicatorPopup *self, gboolean visible)
+{
+  GtkWidget *surface = gtk_widget_get_ancestor (GTK_WIDGET (self), POS_TYPE_INPUT_SURFACE);
+
+  if (surface)
+    pos_input_surface_set_popover_visible (POS_INPUT_SURFACE (surface), GTK_WIDGET (self), visible);
+  else
+    gtk_widget_set_visible (GTK_WIDGET (self), visible);
+}
+
+
 void
 pos_indicator_popup_show_key (PosIndicatorPopup *self, PosOskKey *key)
 {
@@ -115,7 +129,7 @@ pos_indicator_popup_show_key (PosIndicatorPopup *self, PosOskKey *key)
 
   gtk_popover_set_pointing_to (GTK_POPOVER (self), &pos);
 
-  gtk_widget_set_visible (GTK_WIDGET (self), TRUE);
+  pos_indicator_popup_set_visible (self, TRUE);
 }
 
 
@@ -125,7 +139,7 @@ on_indicator_timeout (gpointer data)
   PosIndicatorPopup *self = POS_INDICATOR_POPUP (data);
 
   self->timeout_id = 0;
-  gtk_widget_set_visible (GTK_WIDGET (self), FALSE);
+  pos_indicator_popup_set_visible (self, FALSE);
 }
 
 
@@ -137,7 +151,7 @@ pos_indicator_popup_hide (PosIndicatorPopup *self, gboolean now)
   g_clear_handle_id (&self->timeout_id, g_source_remove);
 
   if (now) {
-    gtk_widget_hide (GTK_WIDGET (self));
+    pos_indicator_popup_set_visible (self, FALSE);
   } else {
     g_clear_handle_id (&self->timeout_id, g_source_remove);
     self->timeout_id = g_timeout_add_once (INDICATOR_TIMEOUT, on_indicator_timeout, self);
