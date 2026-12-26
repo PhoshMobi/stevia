@@ -7,6 +7,8 @@ leak:libgovarnam.so.1
 leak:sqlite3Malloc
 # https://gitlab.gnome.org/GNOME/gtk/merge_requests/823
 leak:gtk_header_bar_set_decoration_layout
+# https://gitlab.gnome.org/GNOME/gtk/-/merge_requests/10828
+leak:gtk_popover_set_relative_to
 # https://github.com/fujiwarat/anthy-unicode/issues/26
 leak:libuim-scm.so.0
 # https://github.com/uim/uim/issues/571
