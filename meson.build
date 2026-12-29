@@ -145,7 +145,7 @@ else
   # presage did not have pkg-config files before version 2
   presage_dep = cc.find_library('presage', required: false)
 endif
-uim_dep = dependency('uim', required: get_option('uim'))
+uim_dep = dependency('uim', required: get_option('uim'), version: '>=2.0')
 varnam_dep = dependency('govarnam', required: get_option('govarnam'))
 
 completers = []
