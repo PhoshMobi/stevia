@@ -80,13 +80,13 @@ static PosUimInputMethod ims[] = {
     },
 #else
     .name = "Anthy",
-    .uim = "anthy-utf8",
+    .uim = "anthy",
     .used_actions = {
-      "action_anthy_utf8_direct",
-      "action_anthy_utf8_hiragana",
-      "action_anthy_utf8_katakana",
-      "action_anthy_utf8_halfkana",
-      "action_anthy_utf8_fullwidth_alnum",
+      "action_anthy_direct",
+      "action_anthy_hiragana",
+      "action_anthy_katakana",
+      "action_anthy_halfkana",
+      "action_anthy_fullwidth_alnum",
     },
 #endif
     .icons = {
